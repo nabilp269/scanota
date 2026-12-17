@@ -213,6 +213,20 @@ function handleFuelPricesChanged() {
   fuelPriceStatus.value = getFuelPriceStatus();
 }
 
+/** Dipanggil setelah pengguna menyimpan konfigurasi mesin OCR / API key */
+function onKeyUpdated(payload = {}) {
+  const settings = getAppSettings();
+  const qwenConf = getQwenConfig();
+  const geminiKey = getGeminiApiKey();
+
+  currentEngine.value = payload.engine || settings.defaultEngine || 'paddleocr';
+  hasApiKey.value = currentEngine.value === 'qwen'
+    ? !!(payload.qwenConfig?.apiKey || qwenConf.apiKey)
+    : currentEngine.value === 'gemini'
+      ? !!(payload.geminiKey || geminiKey)
+      : true;
+}
+
 function handleSelectUser(user) {
   activeUser.value = user;
   currentReceipt.value.employeeName = user.name;

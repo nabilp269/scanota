@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+pydantic
+rapidocr_onnxruntime
+Pillow
+numpy

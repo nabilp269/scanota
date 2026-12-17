@@ -18,7 +18,10 @@ export async function extractFuelReceiptWithPaddle(imageBase64OrUrl) {
     });
   }
 
-  const res = await fetch('/api/ocr-paddle', {
+  const ocrBaseUrl = (import.meta.env.VITE_OCR_API_URL || '').replace(/\/+$/, '');
+  const ocrEndpoint = ocrBaseUrl ? `${ocrBaseUrl}/api/ocr-paddle` : '/api/ocr-paddle';
+
+  const res = await fetch(ocrEndpoint, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
