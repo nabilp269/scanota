@@ -1,53 +1,102 @@
 /**
- * PaddleOCR (RapidOCR ONNX) Service for Fuel Receipts
- * 100% Offline, Deep Learning based OCR, NO LIMIT, and high accuracy on thermal receipt paper.
+ * PaddleOCR (ONNX Runtime Web) Service for Fuel Receipts
+ * 100% Client-Side, Deep Learning based OCR, NO LIMIT, and high accuracy on thermal receipt paper.
+ * Uses @gutenye/ocr-browser + onnxruntime-web to run PaddleOCR directly in browser.
  */
 
 import { parseFuelReceiptText } from './spbuParser.js';
 
-export async function extractFuelReceiptWithPaddle(imageBase64OrUrl) {
-  let base64Data = imageBase64OrUrl;
+let ocrInstance = null;
 
-  if (imageBase64OrUrl.startsWith('blob:') || (imageBase64OrUrl.startsWith('http') && !imageBase64OrUrl.startsWith('http://localhost'))) {
-    const response = await fetch(imageBase64OrUrl);
-    const blob = await response.blob();
-    base64Data = await new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result);
-      reader.readAsDataURL(blob);
+/**
+ * Initialize OCR instance (lazy load)
+ */
+async function getOcrInstance() {
+  if (!ocrInstance) {
+    console.log('🚀 Initializing PaddleOCR ONNX in browser...');
+    
+    // Dynamically import to avoid loading at app start
+    const { default: Ocr } = await import('@gutenye/ocr-browser');
+    
+    ocrInstance = await Ocr.create({
+      models: {
+        detectionPath: '/models/det.onnx',
+        recognitionPath: '/models/rec.onnx',
+        // dictionaryPath optional for Chinese models
+      }
     });
+    
+    console.log('✅ PaddleOCR ONNX ready');
   }
+  return ocrInstance;
+}
 
-  const ocrBaseUrl = (import.meta.env.VITE_OCR_API_URL || '').replace(/\/+$/, '');
-  const ocrEndpoint = ocrBaseUrl ? `${ocrBaseUrl}/api/ocr-paddle` : '/api/ocr-paddle';
-
-  const res = await fetch(ocrEndpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ image: base64Data })
-  });
-
-  if (!res.ok) {
-    const errData = await res.json().catch(() => ({}));
-    throw new Error(errData.error || `PaddleOCR gagal menghubungi server (Status ${res.status}).`);
+/**
+ * Convert image source to format acceptable by @gutenye/ocr-browser
+ */
+async function prepareImageSource(imageSource) {
+  // @gutenye/ocr-browser accepts:
+  // 1. URL string (http://, https://, blob:, data:)
+  // 2. ImageData object { data: Uint8Array | Uint8ClampedArray, width, height }
+  
+  if (typeof imageSource === 'string') {
+    // For blob: or data: URLs, return as-is
+    if (imageSource.startsWith('blob:') || imageSource.startsWith('data:')) {
+      return imageSource;
+    }
+    // For http/https, also return as-is
+    if (imageSource.startsWith('http')) {
+      return imageSource;
+    }
   }
-
-  const result = await res.json();
-  if (!result.success) {
-    throw new Error(result.error || 'PaddleOCR gagal mengekstrak karakter struk.');
+  
+  // If it's a File or Blob, convert to blob URL
+  if (imageSource instanceof Blob || imageSource instanceof File) {
+    return URL.createObjectURL(imageSource);
   }
+  
+  return imageSource;
+}
 
-  // Parse raw text into structured receipt data
-  const parsedData = parseFuelReceiptText(result.text || '');
-  parsedData.ocrConfidence = result.confidence || 88;
-  parsedData.engine = 'PaddleOCR (Lokal Offline)';
+/**
+ * Extract fuel receipt data using PaddleOCR ONNX in browser
+ */
+export async function extractFuelReceiptWithPaddle(imageBase64OrUrl) {
+  try {
+    // Get OCR instance
+    const ocr = await getOcrInstance();
+    
+    // Prepare image source
+    const imageSource = await prepareImageSource(imageBase64OrUrl);
+    
+    // Run OCR
+    console.log('🔍 Running PaddleOCR on image...');
+    const result = await ocr.detect(imageSource);
+    
+    if (!result || !result.texts || result.texts.length === 0) {
+      throw new Error('PaddleOCR tidak dapat membaca teks dari gambar');
+    }
+    
+    // Extract text from result
+    // result.texts is array of { text, score, frame }
+    const rawText = result.texts.map(item => item.text).join('\n');
+    const avgScore = result.texts.reduce((sum, item) => sum + (item.score || 0), 0) / result.texts.length;
+    
+    console.log('✅ OCR Result:', rawText);
+    
+    // Parse raw text into structured receipt data
+    const parsedData = parseFuelReceiptText(rawText);
+    parsedData.ocrConfidence = Math.round(avgScore * 100);
+    parsedData.engine = 'PaddleOCR (Browser ONNX)';
 
-  return {
-    success: true,
-    rawText: result.text || '',
-    lines: result.lines || [],
-    data: parsedData
-  };
+    return {
+      success: true,
+      rawText: rawText,
+      lines: result.texts,
+      data: parsedData
+    };
+  } catch (error) {
+    console.error('❌ PaddleOCR Error:', error);
+    throw new Error(`PaddleOCR gagal: ${error.message}`);
+  }
 }

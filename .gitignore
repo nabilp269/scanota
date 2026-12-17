@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# PaddleOCR ONNX models (download with npm run download-models)
+public/models/*.onnx
+public/models/*.txt
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
