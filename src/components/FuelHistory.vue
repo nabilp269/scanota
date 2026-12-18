@@ -194,7 +194,10 @@ function resetFilters() {
   selectedDateFilter.value = '';
   selectedPeriodFilter.value = 'all';
   selectedFuelFilter.value = 'all';
+  selectedIds.value = new Set();
 }
+
+defineExpose({ resetFilters });
 
 function toggleSelect(id) {
   if (selectedIds.value.has(id)) {

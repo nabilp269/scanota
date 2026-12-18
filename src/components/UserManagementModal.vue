@@ -53,7 +53,14 @@ async function handleAddUser() {
     users.value = updated;
     newUserName.value = '';
     showAddForm.value = false;
+
+    const savedUser = updated.find((item) => item.name.trim().toLowerCase() === user.name.toLowerCase());
+    if (savedUser) {
+      setActiveUser(savedUser);
+      emit('select-user', savedUser);
+    }
     emit('users-updated', updated);
+    if (savedUser) emit('close');
   } finally {
     isSubmitting.value = false;
   }

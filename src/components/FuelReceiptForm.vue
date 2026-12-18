@@ -154,6 +154,7 @@ let lastSyncedSignature = '';
 
 function scanSignature(data) {
   return [
+    data?.employeeName, data?.department,
     data?.fuelType, data?.volumeLiters, data?.pricePerLiter,
     data?.totalPrice, data?.receiptNo, data?.date, data?.time
   ].join('|');

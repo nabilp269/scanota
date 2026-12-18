@@ -37,6 +37,7 @@ const savedReceipts = ref([]);
 const hasApiKey = ref(false);
 const currentEngine = ref('tesseract');
 const uploaderRef = ref(null);
+const historyRef = ref(null);
 const rawOcrText = ref('');
 const showRawTextModal = ref(false);
 
@@ -503,6 +504,8 @@ async function handleSaveAllBatch() {
     }
   }
   savedReceipts.value = await fetchReceiptsFromDb();
+  users.value = await fetchUsersFromDb();
+  historyRef.value?.resetFilters?.();
   activeTab.value = 'history';
   alert(`Berhasil menyimpan ${savedCount} nota bensin atas nama "${currentDriver}" ke Database & Riwayat Pengeluaran!`);
 }
@@ -540,6 +543,8 @@ async function handleSaveReceipt(data) {
   } else {
     savedReceipts.value = await fetchReceiptsFromDb();
   }
+  users.value = await fetchUsersFromDb();
+  historyRef.value?.resetFilters?.();
 
   // Alihkan langsung ke tab Riwayat Pengeluaran agar nota langsung terlihat
   activeTab.value = 'history';
@@ -680,6 +685,7 @@ function handleResetForm() {
         <!-- Tab 3: History & Reports -->
         <div v-show="activeTab === 'history'" class="history-tab-view">
           <FuelHistory
+            ref="historyRef"
             :receipts="savedReceipts"
             :users="users"
             @edit-receipt="handleEditReceipt"
