@@ -425,7 +425,7 @@ export function setActiveUser(userOrName) {
 
 export async function fetchUsersFromDb() {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/users`);
+    const res = await fetch(`${API_BASE_URL}/api/users`, { cache: 'no-store' });
     if (res.ok) {
       const json = await res.json();
       if (json.success && Array.isArray(json.data)) {
@@ -441,7 +441,7 @@ export async function fetchUsersFromDb() {
 
 export async function fetchReceiptsFromDb() {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/fuel-receipts`);
+    const res = await fetch(`${API_BASE_URL}/api/fuel-receipts`, { cache: 'no-store' });
     if (res.ok) {
       const json = await res.json();
       if (json.success && Array.isArray(json.data)) {

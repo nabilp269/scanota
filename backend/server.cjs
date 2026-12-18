@@ -102,6 +102,7 @@ app.get('/api/test-db', async (req, res) => {
 // API PENGGUNA / DRIVER (MYSQL)
 // ===============================
 app.get('/api/users', async (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   try {
     const [rows] = await db.execute('SELECT * FROM users ORDER BY id ASC');
     res.json({
@@ -275,6 +276,7 @@ app.post('/api/fuel-receipts', async (req, res) => {
 // API AMBIL RIWAYAT NOTA (MYSQL)
 // ===============================
 app.get('/api/fuel-receipts', async (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   try {
     const [rows] = await db.execute(
       `SELECT f.*, 

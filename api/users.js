@@ -2,6 +2,7 @@ import db from './_db.js';
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     try {
       const [rows] = await db.execute('SELECT * FROM users ORDER BY id ASC');
       return res.status(200).json({

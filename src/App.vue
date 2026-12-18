@@ -217,9 +217,22 @@ function onKeyUpdated(payload = {}) {
 }
 
 function handleSelectUser(user) {
+  setActiveUser(user);
   activeUser.value = user;
   currentReceipt.value.employeeName = user.name;
   currentReceipt.value.department = user.department;
+  const userId = user.db_id || parseInt(String(user.id).replace(/[^0-9]/g, '')) || 1;
+  currentReceipt.value.user_id = userId;
+  currentReceipt.value.id_pengisi_bbm = userId;
+  if (receiptBatch.value[activeBatchIndex.value]) {
+    receiptBatch.value[activeBatchIndex.value].data = {
+      ...receiptBatch.value[activeBatchIndex.value].data,
+      employeeName: user.name,
+      department: user.department,
+      user_id: userId,
+      id_pengisi_bbm: userId
+    };
+  }
 }
 
 async function handleUsersUpdated(updatedUsers) {
@@ -669,6 +682,7 @@ function handleResetForm() {
               @update-data="handleReceiptFormUpdate"
               @save-receipt="handleSaveReceipt"
               @reset-form="handleResetForm"
+              @select-user="handleSelectUser"
               @select-batch-item="handleSelectBatchItem"
               @save-all-batch="handleSaveAllBatch"
               @open-users-modal="showUsersModal = true"

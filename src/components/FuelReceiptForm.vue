@@ -48,6 +48,7 @@ const emit = defineEmits([
   'reset-form', 
   'open-users-modal', 
   'open-api-modal',
+  'select-user',
   'select-batch-item',
   'save-all-batch'
 ]);
@@ -258,6 +259,7 @@ function selectUser(user) {
   form.value.department = user.department || 'Operasional';
   form.value.user_id = user.db_id || parseInt(String(user.id).replace(/[^0-9]/g, '')) || 1;
   form.value.id_pengisi_bbm = form.value.user_id;
+  emit('select-user', user);
   emitChange();
 }
 
@@ -485,10 +487,12 @@ function copyReceiptSummary() {
         <input
           type="text"
           v-model="form.employeeName"
-          placeholder="Cth: Nama Pengemudi"
+          :placeholder="users.length ? 'Pilih pengguna tersimpan' : 'Nama pengguna / pengemudi'"
+          :readonly="users.length > 0"
           class="form-input"
           @input="emitChange"
         />
+        <p v-if="users.length" class="field-hint">Nama mengikuti pengguna yang dipilih.</p>
       </div>
 
       <div class="form-group">
@@ -1340,6 +1344,12 @@ function copyReceiptSummary() {
 .form-step-icon,
 .text-emerald {
   color: var(--fuel-primary);
+}
+
+.form-input:read-only {
+  background: #f8f8f8;
+  color: #454545;
+  cursor: default;
 }
 
 .form-title {
