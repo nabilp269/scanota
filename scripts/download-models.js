@@ -29,6 +29,11 @@ const MODELS = [
     name: 'cls.onnx', 
     url: 'https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv1/ch_ppocr_mobile_v2.0_cls_infer.onnx',
     desc: 'Classification model (572KB)'
+  },
+  { 
+    name: 'ppocr_keys_v1.txt', 
+    url: 'https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv4/ppocr_keys_v1.txt',
+    desc: 'Character dictionary (6KB)'
   }
 ];
 

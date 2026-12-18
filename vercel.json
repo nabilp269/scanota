@@ -5,10 +5,6 @@
   "framework": "vite",
   "rewrites": [
     {
-      "source": "/api/ocr-paddle",
-      "destination": "https://pythonanywhere.com"
-    },
-    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
