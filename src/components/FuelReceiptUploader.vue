@@ -532,7 +532,7 @@ defineExpose({
           <h2 class="title">Pengambilan Nota</h2>
           <span class="engine-tag" :class="currentEngine">
             <Zap :size="11" />
-            {{ currentEngine === 'paddleocr' ? 'PaddleOCR' : (currentEngine === 'gemini' ? 'Gemini AI' : (currentEngine === 'qwen' ? 'Qwen AI' : 'Tesseract')) }}
+            {{ currentEngine === 'paddleocr' ? 'PaddleOCR' : 'Tesseract' }}
           </span>
         </div>
         <p class="subtitle">Pilih cara pengiriman nota bensin dari pengemudi / pengguna</p>

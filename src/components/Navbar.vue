@@ -118,16 +118,18 @@ const priceDateLabel = computed(() => {
           <BookOpen :size="15" />
         </button>
 
-        <!-- AI Engine / Key Settings -->
+        <!-- OCR Engine Display -->
         <button 
           class="nav-btn-engine"
-          title="Pilih Engine OCR (PaddleOCR Lokal / Qwen / Gemini)"
+          title="Pilih Engine OCR (PaddleOCR atau Tesseract)"
           @click="$emit('open-api-modal')"
         >
           <Cpu v-if="currentEngine === 'paddleocr'" :size="14" class="engine-icon text-emerald" />
-          <Bot v-else-if="currentEngine === 'qwen'" :size="14" class="engine-icon" />
+          <Bot v-else-if="currentEngine === 'tesseract'" :size="14" class="engine-icon text-blue" />
           <Key v-else :size="14" class="engine-icon" />
-          <span class="engine-name">{{ currentEngine === 'paddleocr' ? 'PaddleOCR' : (currentEngine === 'qwen' ? 'Qwen AI' : 'Gemini AI') }}</span>
+          <span class="engine-name">
+            {{ currentEngine === 'paddleocr' ? 'PaddleOCR' : (currentEngine === 'tesseract' ? 'Tesseract' : 'OCR') }}
+          </span>
         </button>
       </div>
     </div>

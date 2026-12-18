@@ -10,16 +10,12 @@ import SampleReceiptModal from './components/SampleReceiptModal.vue';
 import UserManagementModal from './components/UserManagementModal.vue';
 
 import { performReceiptOCR } from './services/ocrService.js';
-import { extractFuelReceiptWithQwen } from './services/qwenService.js';
-import { extractFuelReceiptWithGemini } from './services/geminiService.js';
 import { extractFuelReceiptWithPaddle } from './services/paddleService.js';
 import {
   getSavedReceipts,
   fetchReceiptsFromDb,
   saveReceipt as saveReceiptToDb,
   deleteReceipt as deleteReceiptFromDb,
-  getQwenConfig,
-  getGeminiApiKey,
   getAppSettings,
   getSavedUsers,
   fetchUsersFromDb,
@@ -158,13 +154,11 @@ onMounted(async () => {
     currentReceipt.value.department = users.value[0].department;
   }
 
-  const qwenConf = getQwenConfig();
-  const geminiKey = getGeminiApiKey();
   const settings = getAppSettings();
 
   // Default to paddleocr for instant 100% offline zero-config experience
   currentEngine.value = settings.defaultEngine || 'paddleocr';
-  hasApiKey.value = currentEngine.value === 'qwen' ? !!qwenConf.apiKey : (currentEngine.value === 'gemini' ? !!geminiKey : true);
+  hasApiKey.value = true; // Both PaddleOCR and Tesseract don't need API keys
 
   // Harga BBM: tarik otomatis kalau cache sudah kedaluwarsa (tanpa mengganggu UI)
   if (isFetchDue()) {
@@ -216,15 +210,9 @@ function handleFuelPricesChanged() {
 /** Dipanggil setelah pengguna menyimpan konfigurasi mesin OCR / API key */
 function onKeyUpdated(payload = {}) {
   const settings = getAppSettings();
-  const qwenConf = getQwenConfig();
-  const geminiKey = getGeminiApiKey();
 
   currentEngine.value = payload.engine || settings.defaultEngine || 'paddleocr';
-  hasApiKey.value = currentEngine.value === 'qwen'
-    ? !!(payload.qwenConfig?.apiKey || qwenConf.apiKey)
-    : currentEngine.value === 'gemini'
-      ? !!(payload.geminiKey || geminiKey)
-      : true;
+  hasApiKey.value = true; // Both PaddleOCR and Tesseract don't need API keys
 }
 
 function handleSelectUser(user) {
@@ -272,9 +260,7 @@ function handleRawImageSelected(imgUrl) {
  * tapi model vision membaca foto asli jauh lebih baik daripada gambar yang diproses.
  */
 function imageForEngine(engine) {
-  if (engine === 'qwen' || engine === 'gemini') {
-    return currentRawImage.value || currentImage.value;
-  }
+  // For PaddleOCR and Tesseract, use preview image
   return currentImage.value;
 }
 
@@ -358,15 +344,13 @@ function mergeScanResult(current, scanned) {
 
 /**
  * Pindai satu gambar nota menggunakan mesin OCR aktif
- * (PaddleOCR lokal, Gemini AI, Qwen AI, atau Tesseract)
+ * (PaddleOCR atau Tesseract)
  */
 async function scanImage(targetImgUrl, targetRawUrl) {
-  const qwenConf = getQwenConfig();
-  const geminiKey = getGeminiApiKey();
   const settings = getAppSettings();
   const engine = settings.defaultEngine || 'paddleocr';
 
-  // 1. PaddleOCR (Lokal Deep Learning - 100% Offline & No Limit)
+  // 1. PaddleOCR (Deep Learning - 100% Offline & No Limit)
   if (engine === 'paddleocr') {
     try {
       const paddleResult = await extractFuelReceiptWithPaddle(targetRawUrl || targetImgUrl);
@@ -382,20 +366,8 @@ async function scanImage(targetImgUrl, targetRawUrl) {
       console.warn('PaddleOCR error, fallback to Tesseract:', e);
     }
   }
-  // 2. Gemini AI (Google Cloud Vision AI)
-  else if (engine === 'gemini') {
-    if (!geminiKey) throw new Error('API Key Google Gemini belum diatur. Masukkan di menu Pengaturan AI.');
-    const aiResult = await extractFuelReceiptWithGemini(targetRawUrl || targetImgUrl, geminiKey);
-    return aiResult;
-  }
-  // 3. Qwen AI Vision
-  else if (engine === 'qwen') {
-    if (!qwenConf.apiKey && qwenConf.provider !== 'custom') throw new Error('API Key Qwen belum diatur. Masukkan di menu Pengaturan AI.');
-    const qwenResult = await extractFuelReceiptWithQwen(targetRawUrl || targetImgUrl, qwenConf);
-    return qwenResult;
-  }
 
-  // 4. Local Tesseract Fallback
+  // 2. Tesseract Fallback (or if selected)
   const res = await performReceiptOCR(targetImgUrl, (p) => {
     scanProgress.value = p;
   });
@@ -443,38 +415,6 @@ async function handleStartBatchOcr({ mode, items, masterImage }) {
   const engine = settings.defaultEngine || 'paddleocr';
 
   try {
-    // Opsi Khusus: 1 Foto Berisi 2-3 Nota dengan AI Vision (Gemini / Qwen)
-    if (mode === 'single_multi' && (engine === 'gemini' || engine === 'qwen') && masterImage) {
-      scanProgress.value = { 
-        status: `Menganalisis multi-nota dalam 1 foto dengan ${engine === 'gemini' ? 'Gemini 2.0 Flash' : 'Qwen'} AI...`, 
-        progress: 0.4, 
-        currentItem: 1, 
-        totalItems: 1 
-      };
-
-      try {
-        const aiMulti = await scanImage(masterImage, masterImage);
-        if (aiMulti.isMulti && Array.isArray(aiMulti.items) && aiMulti.items.length > 1) {
-          receiptBatch.value = aiMulti.items.map((itemData, idx) => ({
-            id: `ai_batch_${Date.now()}_${idx}`,
-            name: `Nota #${idx + 1} (${itemData.fuelType || 'SPBU'})`,
-            dataUrl: items[idx]?.dataUrl || masterImage,
-            rawUrl: items[idx]?.rawUrl || masterImage,
-            status: 'done',
-            rawText: JSON.stringify(itemData, null, 2),
-            data: mergeScanResult(getEmptyReceipt(), itemData)
-          }));
-          activeBatchIndex.value = 0;
-          currentReceipt.value = { ...receiptBatch.value[0].data };
-          currentImage.value = receiptBatch.value[0].dataUrl;
-          rawOcrText.value = receiptBatch.value[0].rawText;
-          return;
-        }
-      } catch (aiErr) {
-        console.warn('Vision multi-scan langsung gagal, beralih ke pemindaian per potongan nota:', aiErr);
-      }
-    }
-
     // Proses per nota dalam batch (PaddleOCR, Tesseract, dan multi-file upload)
     const total = items.length;
     receiptBatch.value = items.map((it, i) => ({
