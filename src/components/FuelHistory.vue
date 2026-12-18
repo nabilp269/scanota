@@ -1277,4 +1277,93 @@ function getFuelBadgeColor(fuelName) {
   font-size: 0.82rem;
   color: var(--text-muted);
 }
+
+.history-container {
+  padding: 20px 0;
+  gap: 16px;
+}
+
+.history-title {
+  font-size: 1.2rem;
+  letter-spacing: -0.025em;
+}
+
+.sub-highlight,
+.selected-count-badge,
+.text-emerald {
+  color: var(--fuel-primary);
+}
+
+.export-pdf-btn,
+.export-pdf-btn:hover:not(:disabled) {
+  border-color: var(--fuel-primary);
+  background: var(--fuel-primary);
+  box-shadow: none;
+  transform: none;
+}
+
+.driver-bar-chip.active {
+  border-color: var(--fuel-primary);
+  background: var(--fuel-primary);
+  color: #fff;
+  box-shadow: none;
+}
+
+.driver-bar-chip.active .chip-badge {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.chip-badge.has-count {
+  background: var(--fuel-subtle);
+  color: var(--fuel-text);
+}
+
+.thumb-img-btn:hover {
+  border-color: #d78a8a;
+  box-shadow: 0 2px 6px rgba(198, 40, 40, 0.12);
+}
+
+.search-input:focus,
+.filter-date-picker:focus {
+  border-color: var(--fuel-primary);
+  box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.1);
+}
+
+.filter-tag {
+  border-color: #ebcaca;
+  background: #fff6f6;
+  color: var(--fuel-text);
+}
+
+.filter-tag button,
+.filter-tag button:hover {
+  color: var(--fuel-primary);
+  transform: none;
+}
+
+.receipt-row.is-selected {
+  background: #fff7f7;
+}
+
+.user-cell-dot {
+  background: var(--fuel-primary);
+}
+
+.total-amount {
+  color: var(--fuel-primary);
+}
+
+.action-icon-btn.edit:hover {
+  border-color: #ebcaca;
+  background: #fff6f6;
+  color: var(--fuel-primary);
+  transform: none;
+}
+
+@media (max-width: 640px) {
+  .history-container {
+    padding: 12px 0;
+  }
+}
 </style>

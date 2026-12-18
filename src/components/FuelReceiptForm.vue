@@ -6,21 +6,17 @@ import {
   Calendar, 
   Clock, 
   CreditCard, 
-  FileCheck, 
   Copy, 
   Save, 
   RotateCcw, 
   Check, 
-  Sparkles, 
   User, 
   Users, 
   UserPlus,
   AlertTriangle,
-  CheckCircle2,
-  Info
+  CheckCircle2
 } from 'lucide-vue-next';
-import { FUEL_TYPES } from '../services/spbuParser.js';
-import { getFuelPriceList, compareToOfficialPrice, verifyReceiptTotal, FUEL_PRICE_UPDATED_AT, FUEL_PRICE_REGION, PRICE_TOLERANCE_PERCENT } from '../services/fuelPrices.js';
+import { getFuelPriceList, compareToOfficialPrice, verifyReceiptTotal, FUEL_PRICE_UPDATED_AT, FUEL_PRICE_REGION } from '../services/fuelPrices.js';
 import { formatRupiah, formatNumber } from '../services/pdfExportService.js';
 
 const props = defineProps({
@@ -320,10 +316,6 @@ function copyReceiptSummary() {
   }, 2000);
 }
 
-const fuelBadgeColor = computed(() => {
-  const found = FUEL_TYPES.find(f => f.name === form.value.fuelType);
-  return found?.color || '#10b981';
-});
 </script>
 
 <template>
@@ -331,10 +323,10 @@ const fuelBadgeColor = computed(() => {
     <!-- Header -->
     <div class="form-header">
       <div class="header-left">
-        <Fuel :size="22" :style="{ color: fuelBadgeColor }" />
+        <Fuel :size="20" class="form-step-icon" />
         <div>
-          <h2 class="form-title">Rincian Hasil Deteksi Nota</h2>
-          <p class="form-subtitle">Periksa atau edit informasi yang diekstrak dari struk (Pertamina, Shell, BP, Vivo)</p>
+          <h2 class="form-title">2. Periksa data nota</h2>
+          <p class="form-subtitle">Pastikan rincian sudah benar sebelum disimpan.</p>
         </div>
       </div>
 
@@ -420,7 +412,7 @@ const fuelBadgeColor = computed(() => {
       <div class="driver-header-row">
         <div class="driver-label">
           <User :size="15" class="text-emerald" />
-          <span>Nama Pengisi BBM / Pengguna:</span>
+          <span>Pilih pengguna tersimpan:</span>
         </div>
         <button class="manage-users-link" @click="$emit('open-users-modal')">
           <Users :size="13" />
@@ -1333,6 +1325,123 @@ const fuelBadgeColor = computed(() => {
   }
   .save-main-btn {
     width: 100%;
+  }
+}
+
+.form-container {
+  padding: 19px;
+  gap: 15px;
+  border-color: #e2e2e2;
+  border-radius: 11px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.form-step-icon,
+.text-emerald {
+  color: var(--fuel-primary);
+}
+
+.form-title {
+  font-size: 1rem;
+  letter-spacing: -0.025em;
+}
+
+.form-subtitle {
+  margin-top: 2px;
+  color: #6b6f73;
+  font-size: 0.78rem;
+}
+
+.form-header {
+  padding-bottom: 13px;
+  border-bottom-color: #ededed;
+}
+
+.driver-selection-box,
+.quick-fuels-section {
+  border-color: #e7e7e7;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.driver-label {
+  color: #424242;
+}
+
+.manage-users-link,
+.link-btn {
+  color: var(--fuel-primary);
+}
+
+.driver-chip.active,
+.fuel-chip.active {
+  border-color: #dfa7a7;
+  background: #fff4f4;
+  color: var(--fuel-text);
+}
+
+.add-chip {
+  color: var(--fuel-primary);
+}
+
+.brand-filter-tabs {
+  border-color: #e5e5e5;
+  background: #f2f2f2;
+}
+
+.brand-tab-btn.active {
+  color: var(--fuel-primary);
+}
+
+.total-hero-group {
+  padding: 15px 17px;
+  border: 1px solid #ead7d7;
+  border-left: 3px solid var(--fuel-primary);
+  border-radius: 8px;
+  background: #fffafa;
+  box-shadow: none;
+}
+
+.hero-label {
+  color: #6c5555;
+  letter-spacing: 0.015em;
+}
+
+.formula-hint {
+  color: #766f6f;
+  font-size: 0.72rem;
+}
+
+.total-rp {
+  color: #777;
+  font-size: 1.2rem;
+}
+
+.total-input {
+  color: #202124;
+  font-size: 1.65rem;
+}
+
+.total-input::placeholder {
+  color: #b0a6a6;
+}
+
+.save-main-btn {
+  min-height: 44px;
+  border-color: var(--fuel-primary);
+  background: var(--fuel-primary);
+  box-shadow: none;
+}
+
+.save-main-btn:hover {
+  border-color: var(--fuel-hover);
+  background: var(--fuel-hover);
+  box-shadow: none;
+}
+
+@media (max-width: 720px) {
+  .form-container {
+    padding: 15px;
   }
 }
 </style>

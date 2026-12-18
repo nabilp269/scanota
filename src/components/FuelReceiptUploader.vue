@@ -4,10 +4,9 @@ import {
   UploadCloud, 
   Camera, 
   RotateCw, 
-  Sparkles, 
+  ScanLine,
   Sliders, 
   X, 
-  Zap, 
   CheckCircle2, 
   RefreshCw,
   FileImage,
@@ -529,13 +528,12 @@ defineExpose({
     <div class="uploader-header">
       <div class="header-left">
         <div class="title-with-pill">
-          <h2 class="title">Pengambilan Nota</h2>
+          <h2 class="title">1. Unggah nota</h2>
           <span class="engine-tag" :class="currentEngine">
-            <Zap :size="11" />
-            {{ currentEngine === 'paddleocr' ? 'PaddleOCR' : 'Tesseract' }}
+            {{ currentEngine === 'paddleocr' ? 'Pindai otomatis' : 'Pindai teks' }}
           </span>
         </div>
-        <p class="subtitle">Pilih cara pengiriman nota bensin dari pengemudi / pengguna</p>
+        <p class="subtitle">Pilih foto nota atau gunakan kamera.</p>
       </div>
     </div>
 
@@ -569,7 +567,7 @@ defineExpose({
         title="1 foto berisi 2-8 nota berjejer (auto-split potongan nota)"
       >
         <Columns :size="15" class="tab-icon" />
-        <span class="tab-text">1 Foto (Multi)</span>
+        <span class="tab-text">1 foto, multi</span>
         <span v-if="multiSlices.length" class="mode-count-badge">{{ multiSlices.length }}</span>
       </button>
     </div>
@@ -627,24 +625,24 @@ defineExpose({
           <div class="upload-icon-circle">
             <UploadCloud :size="32" class="text-slate" />
           </div>
-          <h3 class="dropzone-title">Klik atau seret 1 foto struk ke sini</h3>
-          <p class="dropzone-sub">Format JPG, PNG, atau WEBP dari kamera ponsel</p>
+          <h3 class="dropzone-title">Unggah foto nota</h3>
+          <p class="dropzone-sub">Seret foto ke sini atau pilih dari perangkat · JPG, PNG, WEBP</p>
 
           <div class="dropzone-actions" @click.stop>
             <button class="btn btn-primary btn-sm" @click="triggerNativeCamera">
-              <Smartphone :size="15" /> Kamera HP
+              <Smartphone :size="15" /> Kamera ponsel
             </button>
             <button class="btn btn-secondary btn-sm" @click="openCamera">
-              <Camera :size="15" /> Webcam
+              <Camera :size="15" /> Buka kamera
             </button>
             <button class="btn btn-secondary btn-sm" @click="triggerFileInput">
-              <FileImage :size="15" /> Pilih File
+              <FileImage :size="15" /> Pilih foto
             </button>
           </div>
 
           <div class="quick-samples-hint" @click.stop="$emit('use-sample')">
             <span>Mau mencoba tanpa foto? </span>
-            <button class="sample-link">Gunakan Contoh Struk Resmi →</button>
+            <button class="sample-link">Lihat contoh nota</button>
           </div>
         </div>
       </div>
@@ -725,8 +723,8 @@ defineExpose({
             :disabled="isScanning"
             @click="$emit('start-ocr')"
           >
-            <Sparkles :size="18" />
-            <span>{{ isScanning ? 'Sedang Memproses...' : 'Pindai & Ekstrak Data Nota' }}</span>
+            <ScanLine :size="18" />
+            <span>{{ isScanning ? 'Sedang membaca nota...' : 'Mulai pindai' }}</span>
           </button>
         </div>
       </div>
@@ -815,7 +813,7 @@ defineExpose({
             :disabled="isScanning || !fileQueue.length"
             @click="startBatchOcr"
           >
-            <Sparkles :size="18" />
+            <ScanLine :size="18" />
             <span>{{ isScanning ? `Sedang Memindai (${scanProgress.currentItem}/${fileQueue.length})...` : `Pindai Semua (${fileQueue.length} Nota) Sekaligus` }}</span>
           </button>
         </div>
@@ -829,8 +827,8 @@ defineExpose({
           <div class="upload-icon-circle">
             <Columns :size="32" class="text-slate" />
           </div>
-          <h3 class="dropzone-title">Unggah 1 Foto yang Berisi Beberapa Nota</h3>
-          <p class="dropzone-sub">Contoh: Budi memotret 2 atau 3 nota yang dijajarkan berdampingan di meja</p>
+          <h3 class="dropzone-title">Pilih satu foto berisi beberapa nota</h3>
+          <p class="dropzone-sub">Pastikan setiap nota terlihat jelas dan tidak saling menutupi.</p>
 
           <div class="dropzone-actions" @click.stop>
             <button class="btn btn-primary btn-sm" @click="triggerFileInput">
@@ -926,7 +924,7 @@ defineExpose({
             :disabled="isScanning || !multiSlices.length"
             @click="startBatchOcr"
           >
-            <Sparkles :size="18" />
+            <ScanLine :size="18" />
             <span>{{ isScanning ? `Sedang Memindai (${scanProgress.currentItem}/${multiSlices.length})...` : `Pindai Semua (${multiSlices.length} Nota) Tersebut` }}</span>
           </button>
         </div>
@@ -1814,5 +1812,178 @@ defineExpose({
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+
+.uploader-container {
+  padding: 19px;
+  gap: 15px;
+  border-color: #e2e2e2;
+  border-radius: 11px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.title {
+  font-size: 1rem;
+  letter-spacing: -0.025em;
+}
+
+.subtitle {
+  color: #6b6f73;
+  font-size: 0.78rem;
+}
+
+.engine-tag.paddleocr,
+.engine-tag.tesseract {
+  border: 1px solid #ebd0d0;
+  background: #fff7f7;
+  color: #9e3030;
+  letter-spacing: 0;
+}
+
+.mode-tabs-container {
+  padding: 3px;
+  gap: 3px;
+  border-color: #e7e7e7;
+  background: #f5f5f5;
+}
+
+.mode-tab {
+  min-height: 36px;
+  color: #65686c;
+}
+
+.mode-tab.active {
+  border-color: #fff;
+  color: var(--fuel-primary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.07);
+}
+
+.mode-count-badge {
+  background: var(--fuel-subtle);
+  color: var(--fuel-text);
+}
+
+.dropzone {
+  min-height: 248px;
+  padding: 30px 18px;
+  border: 1px dashed #cfcfcf;
+  border-radius: 9px;
+  background: #fcfcfc;
+}
+
+.dropzone:hover,
+.dropzone.is-dragging {
+  border-color: #cf7777;
+  background: #fffafa;
+}
+
+.dropzone-inner {
+  gap: 9px;
+}
+
+.upload-icon-circle {
+  width: 46px;
+  height: 46px;
+  margin-bottom: 3px;
+  border: 0;
+  border-radius: 11px;
+  background: #fff0f0;
+  color: var(--fuel-primary);
+}
+
+.dropzone-title {
+  color: #282828;
+  font-size: 0.94rem;
+  font-weight: 650;
+}
+
+.dropzone-sub {
+  max-width: 350px;
+  color: #777b80;
+  font-size: 0.78rem;
+}
+
+.sample-link {
+  color: var(--fuel-primary);
+  text-decoration: none;
+}
+
+.sample-link:hover {
+  text-decoration: underline;
+}
+
+.preview-wrapper {
+  gap: 10px;
+}
+
+.preview-card,
+.queue-container,
+.multi-slice-container {
+  border-color: #e2e2e2;
+  border-radius: 9px;
+}
+
+.image-frame {
+  background: #f4f4f4;
+}
+
+.receipt-image {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.tool-btn:hover {
+  border-color: #dfb1b1;
+  color: var(--fuel-primary);
+}
+
+.tool-btn.active {
+  border-color: #e2baba;
+  background: #fff6f6;
+  color: var(--fuel-primary);
+}
+
+.scan-execute-btn {
+  min-height: 46px;
+  border-color: var(--fuel-primary);
+  border-radius: 8px;
+  background: var(--fuel-primary);
+  box-shadow: none;
+}
+
+.scan-execute-btn:hover:not(:disabled) {
+  border-color: var(--fuel-hover);
+  background: var(--fuel-hover);
+}
+
+.spin-icon,
+.scan-status-text {
+  color: var(--fuel-primary);
+}
+
+.progress-fill {
+  background: var(--fuel-primary);
+}
+
+@media (max-width: 600px) {
+  .uploader-container {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .mode-tabs-container {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mode-tab {
+    justify-content: center;
+    padding: 8px 4px;
+    font-size: 0.68rem;
+    line-height: 1.2;
+  }
+
+  .mode-tab .tab-icon {
+    display: none;
+  }
 }
 </style>

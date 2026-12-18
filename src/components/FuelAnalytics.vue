@@ -531,4 +531,70 @@ const fuelTypeBreakdown = computed(() => {
     grid-template-columns: 1fr;
   }
 }
+
+.analytics-container {
+  gap: 18px;
+}
+
+.stats-grid,
+.breakdown-grid {
+  gap: 14px;
+}
+
+.stat-card,
+.breakdown-card {
+  border-color: #e4e4e4;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.stat-card {
+  padding: 18px;
+  gap: 13px;
+  transition: border-color 140ms ease;
+}
+
+.stat-card:hover {
+  transform: none;
+  border-color: #d6d6d6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.bg-emerald,
+.bg-blue,
+.bg-purple,
+.bg-amber {
+  border: 0;
+  border-radius: 10px;
+  background: #f4f4f4;
+  color: #555;
+}
+
+.stat-card:first-child .stat-icon-wrapper {
+  background: #fff0f0;
+  color: var(--fuel-primary);
+}
+
+.stat-label {
+  color: #717579;
+  font-size: 0.72rem;
+  letter-spacing: 0.015em;
+}
+
+.stat-value {
+  color: #252525;
+  font-size: 1.32rem;
+  letter-spacing: -0.035em;
+}
+
+.d-total,
+.text-emerald,
+.text-blue {
+  color: var(--fuel-primary);
+}
+
+.breakdown-card {
+  padding: 19px;
+  gap: 15px;
+}
 </style>

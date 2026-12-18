@@ -612,6 +612,18 @@ function handleResetForm() {
       <div class="content-container">
         <!-- Tab 1: Scanner & Form -->
         <div v-show="activeTab === 'scanner'" class="scanner-layout">
+          <div class="page-intro">
+            <div>
+              <p class="page-eyebrow">FUELSCAN <span>/</span> NOTA BBM</p>
+              <h1>Pindai nota dengan mudah</h1>
+              <p class="page-description">Unggah foto, periksa hasilnya, lalu simpan ke riwayat.</p>
+            </div>
+            <div class="page-note">
+              <span class="page-note-dot"></span>
+              {{ savedReceipts.length }} nota tersimpan
+            </div>
+          </div>
+
           <!-- Left: Image Uploader & Preprocessor -->
           <div class="scanner-col-left">
             <FuelReceiptUploader
@@ -633,7 +645,7 @@ function handleResetForm() {
             <!-- Raw Text Inspector (Helps users see detected text) -->
             <div v-if="rawOcrText" class="raw-text-card glass-panel">
               <div class="raw-text-header">
-                <span>📄 Teks Mentah Hasil Pemindaian:</span>
+                <span>Teks hasil pembacaan</span>
                 <button class="btn btn-secondary btn-sm" @click="showRawTextModal = !showRawTextModal">
                   {{ showRawTextModal ? 'Sembunyikan' : 'Tampilkan Teks' }}
                 </button>
@@ -709,28 +721,87 @@ function handleResetForm() {
 
 .main-content {
   flex: 1;
-  padding: 28px 0 64px 0;
+  padding: 28px 0 56px;
 }
 
 .content-container {
-  max-width: 1320px;
+  max-width: 1480px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 32px;
 }
 
-/* 2-Column Scanner View */
 .scanner-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  gap: 24px;
+  grid-template-columns: minmax(330px, 0.86fr) minmax(0, 1.14fr);
+  gap: 20px;
   align-items: start;
   width: 100%;
+}
+
+.page-intro {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 2px;
+}
+
+.page-eyebrow {
+  margin: 0 0 8px;
+  color: var(--fuel-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+.page-eyebrow span {
+  padding: 0 3px;
+  color: #aaa;
+  font-weight: 400;
+}
+
+.page-intro h1 {
+  margin: 0;
+  color: #202124;
+  font-size: clamp(1.55rem, 2.2vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+
+.page-description {
+  margin: 7px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.page-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin-bottom: 3px;
+  padding: 8px 11px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  background: #fff;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.page-note-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4c956c;
 }
 
 .scanner-col-left {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   min-width: 0;
   width: 100%;
 }
@@ -741,11 +812,11 @@ function handleResetForm() {
 }
 
 .raw-text-card {
-  padding: 16px 20px;
+  padding: 15px 17px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: var(--bg-card);
+  background: #fff;
   min-width: 0;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -763,31 +834,51 @@ function handleResetForm() {
 
 .raw-text-content {
   font-size: 0.76rem;
-  color: #065f46;
-  background: #f0fdf4;
+  color: #3f4b42;
+  background: #f7f9f7;
   padding: 14px;
   border-radius: var(--radius-sm);
   max-height: 200px;
   overflow-y: auto;
   white-space: pre-wrap;
-  border: 1px solid #bbf7d0;
+  border: 1px solid #e3e9e4;
   word-break: break-all;
   line-height: 1.5;
 }
 
 @media (max-width: 1024px) {
   .scanner-layout {
-    grid-template-columns: 1fr;
-    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .page-intro {
+    grid-column: auto;
   }
 }
 
 @media (max-width: 640px) {
   .content-container {
-    padding: 0 12px;
+    padding: 0 14px;
   }
   .main-content {
-    padding: 16px 0 48px 0;
+    padding: 21px 0 36px;
+  }
+  .page-intro {
+    align-items: flex-start;
+  }
+  .page-note {
+    padding: 7px 9px;
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .page-intro {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .page-note {
+    margin: 0;
   }
 }
 </style>

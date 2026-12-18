@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { Fuel, Sparkles, History, Key, BookOpen, Bot, Cpu, ChevronDown, User } from 'lucide-vue-next';
+import { Fuel, ScanLine, BarChart3, History, BookOpen, Settings, ChevronDown } from 'lucide-vue-next';
 
 const props = defineProps({
   activeTab: { type: String, default: 'scanner' },
@@ -33,7 +33,7 @@ const priceDateLabel = computed(() => {
         </div>
         <div class="brand-text">
           <h1 class="brand-title">FuelScan</h1>
-          <span class="brand-subtitle">SPBU Scanner</span>
+          <span class="brand-subtitle">Nota BBM</span>
         </div>
       </div>
 
@@ -44,7 +44,7 @@ const priceDateLabel = computed(() => {
           @click="$emit('change-tab', 'scanner')"
         >
           <Fuel :size="16" stroke-width="2" />
-          <span>Scan</span>
+          <span>Pindai</span>
         </button>
 
         <button
@@ -52,7 +52,7 @@ const priceDateLabel = computed(() => {
           @click="$emit('change-tab', 'history')"
         >
           <History :size="16" stroke-width="2" />
-          <span>History</span>
+          <span>Riwayat</span>
           <span v-if="savedCount > 0" class="tab-badge">{{ savedCount }}</span>
         </button>
 
@@ -60,36 +60,33 @@ const priceDateLabel = computed(() => {
           :class="['nav-tab', { active: activeTab === 'analytics' }]"
           @click="$emit('change-tab', 'analytics')"
         >
-          <Sparkles :size="16" stroke-width="2" />
-          <span>Stats</span>
+          <BarChart3 :size="16" stroke-width="2" />
+          <span>Ringkasan</span>
         </button>
       </nav>
 
       <!-- User & Settings -->
       <div class="nav-actions">
         <!-- User Profile Button -->
-        <button class="user-btn" @click="$emit('open-users-modal')" title="Switch User">
-          <span class="user-avatar" :style="{ background: activeUser?.avatarColor || '#2563eb' }">
-            {{ activeUser?.name?.charAt(0) || 'U' }}
+        <button class="user-btn" @click="$emit('open-users-modal')" title="Ganti pengguna">
+          <span class="user-avatar" :style="{ background: activeUser?.avatarColor || '#c62828' }">
+            {{ activeUser?.name?.charAt(0) || '?' }}
           </span>
           <div class="user-info">
-            <span class="user-name">{{ activeUser?.name || 'User' }}</span>
-            <span class="user-role">{{ activeUser?.department || 'Driver' }}</span>
+            <span class="user-name">{{ activeUser?.name || 'Pilih pengguna' }}</span>
+            <span class="user-role">{{ activeUser?.department || 'Belum dipilih' }}</span>
           </div>
           <ChevronDown :size="14" class="user-chevron" />
         </button>
 
         <!-- OCR Engine Indicator -->
-        <button class="engine-btn" @click="$emit('open-api-modal')" title="OCR Settings">
-          <Cpu v-if="currentEngine === 'paddleocr'" :size="16" stroke-width="2" />
-          <Bot v-else :size="16" stroke-width="2" />
-          <span class="engine-label">
-            {{ currentEngine === 'paddleocr' ? 'Paddle' : 'Tesseract' }}
-          </span>
+        <button class="engine-btn" @click="$emit('open-api-modal')" title="Pengaturan pemindaian">
+          <Settings :size="16" stroke-width="2" />
+          <span class="engine-label">Pengaturan</span>
         </button>
 
         <!-- Samples Button -->
-        <button class="icon-btn" @click="$emit('open-samples-modal')" title="Sample Receipts">
+        <button class="icon-btn" @click="$emit('open-samples-modal')" title="Lihat contoh nota" aria-label="Lihat contoh nota">
           <BookOpen :size="18" stroke-width="2" />
         </button>
       </div>
@@ -102,47 +99,44 @@ const priceDateLabel = computed(() => {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1.5px solid var(--border-light);
-  padding: 12px 0;
-  box-shadow: 0 1px 0 rgba(26, 31, 54, 0.04);
+  border-bottom: 1px solid var(--border-color);
+  background: #fff;
 }
 
 .nav-inner {
-  max-width: 1400px;
+  max-width: 1480px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 32px;
   display: flex;
   align-items: center;
-  gap: 40px;
+  gap: 34px;
+  min-height: 68px;
 }
 
 /* Brand */
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   cursor: pointer;
   flex-shrink: 0;
   transition: opacity 0.2s ease;
 }
 
 .brand:hover {
-  opacity: 0.8;
+  opacity: 0.9;
 }
 
 .brand-icon-wrapper {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--fuel-primary) 0%, var(--fuel-hover) 100%);
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--fuel-primary);
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  box-shadow: none;
 }
 
 .brand-text {
@@ -152,32 +146,30 @@ const priceDateLabel = computed(() => {
 }
 
 .brand-title {
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 800;
-  color: var(--text-primary);
-  letter-spacing: -0.03em;
+  color: #202124;
+  letter-spacing: -0.035em;
   line-height: 1;
   margin: 0;
 }
 
 .brand-subtitle {
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.7rem;
+  font-weight: 500;
   color: var(--text-muted);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
 }
 
 /* Navigation Tabs */
 .nav-tabs {
   display: flex;
-  gap: 4px;
-  padding: 4px;
-  background: var(--bg-subtle);
-  border-radius: var(--radius-lg);
-  border: 1.5px solid var(--border-light);
+  align-self: stretch;
+  gap: 5px;
+  padding: 0;
+  background: transparent;
+  border: 0;
   flex: 1;
-  max-width: 480px;
+  max-width: 440px;
 }
 
 .nav-tab {
@@ -185,29 +177,27 @@ const priceDateLabel = computed(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 10px 20px;
-  border-radius: var(--radius-md);
+  gap: 7px;
+  padding: 0 15px;
+  border-radius: 0;
   border: none;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 140ms ease, border-color 140ms ease;
   position: relative;
-  letter-spacing: -0.01em;
+  border-bottom: 2px solid transparent;
 }
 
 .nav-tab:hover:not(.active) {
-  background: rgba(255, 255, 255, 0.5);
-  color: var(--text-primary);
+  color: #242424;
 }
 
 .nav-tab.active {
-  background: white;
   color: var(--fuel-primary);
-  box-shadow: 0 2px 8px rgba(26, 31, 54, 0.08);
+  border-bottom-color: var(--fuel-primary);
 }
 
 .tab-badge {
@@ -217,8 +207,8 @@ const priceDateLabel = computed(() => {
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
-  background: var(--fuel-primary);
-  color: white;
+  background: var(--fuel-subtle);
+  color: var(--fuel-text);
   border-radius: var(--radius-full);
   font-size: 0.7rem;
   font-weight: 700;
@@ -237,25 +227,24 @@ const priceDateLabel = computed(() => {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 12px 6px 6px;
-  border-radius: var(--radius-lg);
-  border: 1.5px solid var(--border-color);
+  padding: 5px 9px 5px 5px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
   background: white;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: var(--shadow-xs);
+  box-shadow: none;
 }
 
 .user-btn:hover {
-  border-color: var(--border-hover);
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-1px);
+  border-color: var(--border-color);
+  background: #fafafa;
 }
 
 .user-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -297,22 +286,22 @@ const priceDateLabel = computed(() => {
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--border-color);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
   background: white;
   color: var(--text-primary);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: var(--shadow-xs);
+  box-shadow: none;
 }
 
 .engine-btn:hover {
-  border-color: var(--fuel-primary);
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-1px);
+  border-color: #d5aaaa;
+  background: #fffafa;
+  color: var(--fuel-primary);
 }
 
 .engine-label {
@@ -321,10 +310,10 @@ const priceDateLabel = computed(() => {
 
 /* Icon Button */
 .icon-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--border-color);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
   background: white;
   color: var(--text-secondary);
   display: flex;
@@ -332,20 +321,19 @@ const priceDateLabel = computed(() => {
   justify-content: center;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: var(--shadow-xs);
+  box-shadow: none;
 }
 
 .icon-btn:hover {
   border-color: var(--border-hover);
+  background: #f7f7f7;
   color: var(--text-primary);
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-1px);
 }
 
-/* Responsive */
-@media (max-width: 1024px) {
+@media (max-width: 1080px) {
   .nav-inner {
-    gap: 20px;
+    gap: 18px;
+    padding: 0 22px;
   }
   
   .user-info {
@@ -356,26 +344,58 @@ const priceDateLabel = computed(() => {
     display: none;
   }
 
-  .engine-label {
-    display: none;
-  }
 }
 
 @media (max-width: 768px) {
-  .nav-tabs {
-    max-width: 100%;
-  }
-
-  .nav-tab span {
-    display: none;
+  .nav-inner {
+    flex-wrap: wrap;
+    gap: 0 10px;
+    padding: 10px 14px 0;
   }
 
   .brand-text {
+    display: flex;
+  }
+
+  .brand-subtitle {
     display: none;
   }
 
-  .nav-inner {
-    gap: 12px;
+  .nav-actions {
+    gap: 5px;
+  }
+
+  .user-btn {
+    padding-right: 5px;
+  }
+
+  .user-info,
+  .user-chevron {
+    display: none;
+  }
+
+  .engine-btn {
+    width: 36px;
+    height: 36px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .engine-label {
+    display: none;
+  }
+
+  .nav-tabs {
+    order: 3;
+    flex: 0 0 100%;
+    max-width: none;
+    min-height: 46px;
+    margin-top: 8px;
+  }
+
+  .nav-tab {
+    padding: 0 10px;
+    font-size: 0.8rem;
   }
 }
 </style>
