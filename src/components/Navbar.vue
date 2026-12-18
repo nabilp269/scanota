@@ -1,36 +1,15 @@
 <script setup>
 import { computed } from 'vue';
-import { Fuel, Sparkles, History, Key, BookOpen, Bot, Cpu, RefreshCw, Database, ChevronDown } from 'lucide-vue-next';
+import { Fuel, Sparkles, History, Key, BookOpen, Bot, Cpu, ChevronDown, User } from 'lucide-vue-next';
 
 const props = defineProps({
-  activeTab: {
-    type: String,
-    default: 'scanner'
-  },
-  savedCount: {
-    type: Number,
-    default: 0
-  },
-  hasApiKey: {
-    type: Boolean,
-    default: false
-  },
-  currentEngine: {
-    type: String,
-    default: 'paddleocr'
-  },
-  activeUser: {
-    type: Object,
-    default: () => null
-  },
-  fuelPriceStatus: {
-    type: Object,
-    default: () => ({ mode: 'bawaan', label: 'Harga bawaan', updatedAt: '' })
-  },
-  isUpdatingPrices: {
-    type: Boolean,
-    default: false
-  }
+  activeTab: { type: String, default: 'scanner' },
+  savedCount: { type: Number, default: 0 },
+  hasApiKey: { type: Boolean, default: false },
+  currentEngine: { type: String, default: 'paddleocr' },
+  activeUser: { type: Object, default: () => null },
+  fuelPriceStatus: { type: Object, default: () => ({ mode: 'bawaan', label: 'Harga bawaan', updatedAt: '' }) },
+  isUpdatingPrices: { type: Boolean, default: false }
 });
 
 defineEmits(['change-tab', 'open-api-modal', 'open-samples-modal', 'open-users-modal', 'refresh-fuel-price']);
@@ -45,91 +24,73 @@ const priceDateLabel = computed(() => {
 </script>
 
 <template>
-  <header class="navbar-wrapper">
-    <div class="navbar-container">
-      <!-- Left: Brand Logo -->
-      <div class="brand-group" @click="$emit('change-tab', 'scanner')">
-        <div class="brand-logo-box">
-          <Fuel :size="18" class="brand-icon" />
+  <header class="nav-container">
+    <div class="nav-inner">
+      <!-- Brand -->
+      <div class="brand" @click="$emit('change-tab', 'scanner')">
+        <div class="brand-icon-wrapper">
+          <Fuel :size="20" stroke-width="2.5" />
         </div>
-        <div class="brand-info">
-          <div class="brand-name">
-            Fuel<span>Scan</span>
-          </div>
-          <span class="brand-sub">Smart SPBU OCR</span>
+        <div class="brand-text">
+          <h1 class="brand-title">FuelScan</h1>
+          <span class="brand-subtitle">SPBU Scanner</span>
         </div>
       </div>
 
-      <!-- Center: Segmented Navigation Pill -->
-      <nav class="nav-segmented">
+      <!-- Navigation Pills -->
+      <nav class="nav-tabs">
         <button
-          class="nav-item"
-          :class="{ active: activeTab === 'scanner' }"
+          :class="['nav-tab', { active: activeTab === 'scanner' }]"
           @click="$emit('change-tab', 'scanner')"
         >
-          <Fuel :size="15" />
-          <span>Pindai Nota</span>
+          <Fuel :size="16" stroke-width="2" />
+          <span>Scan</span>
         </button>
 
         <button
-          class="nav-item"
-          :class="{ active: activeTab === 'history' }"
+          :class="['nav-tab', { active: activeTab === 'history' }]"
           @click="$emit('change-tab', 'history')"
         >
-          <History :size="15" />
-          <span>Riwayat Nota</span>
-          <span v-if="savedCount > 0" class="nav-counter-pill">{{ savedCount }}</span>
+          <History :size="16" stroke-width="2" />
+          <span>History</span>
+          <span v-if="savedCount > 0" class="tab-badge">{{ savedCount }}</span>
         </button>
 
         <button
-          class="nav-item"
-          :class="{ active: activeTab === 'analytics' }"
+          :class="['nav-tab', { active: activeTab === 'analytics' }]"
           @click="$emit('change-tab', 'analytics')"
         >
-          <Sparkles :size="15" />
-          <span>Statistik</span>
+          <Sparkles :size="16" stroke-width="2" />
+          <span>Stats</span>
         </button>
       </nav>
 
-      <!-- Right: Driver Profile & Settings -->
-      <div class="header-actions">
-        <!-- Driver Profile Switcher Pill -->
-        <button 
-          class="driver-profile-pill"
-          title="Klik untuk memilih atau menambah nama pengemudi / pengguna"
-          @click="$emit('open-users-modal')"
-        >
-          <span class="driver-avatar-circle" :style="{ backgroundColor: activeUser?.avatarColor || '#059669' }">
+      <!-- User & Settings -->
+      <div class="nav-actions">
+        <!-- User Profile Button -->
+        <button class="user-btn" @click="$emit('open-users-modal')" title="Switch User">
+          <span class="user-avatar" :style="{ background: activeUser?.avatarColor || '#2563eb' }">
             {{ activeUser?.name?.charAt(0) || 'U' }}
           </span>
-          <div class="driver-info-text">
-            <span class="driver-name-text">{{ activeUser?.name || 'Pilih Pengemudi' }}</span>
-            <span class="driver-role-text">{{ activeUser?.department || 'Operasional' }}</span>
+          <div class="user-info">
+            <span class="user-name">{{ activeUser?.name || 'User' }}</span>
+            <span class="user-role">{{ activeUser?.department || 'Driver' }}</span>
           </div>
-          <ChevronDown :size="13" class="driver-chevron" />
+          <ChevronDown :size="14" class="user-chevron" />
         </button>
 
-        <!-- Quick Sample Modal -->
-        <button 
-          class="nav-btn-icon"
-          title="Lihat contoh struk SPBU"
-          @click="$emit('open-samples-modal')"
-        >
-          <BookOpen :size="15" />
-        </button>
-
-        <!-- OCR Engine Display -->
-        <button 
-          class="nav-btn-engine"
-          title="Pilih Engine OCR (PaddleOCR atau Tesseract)"
-          @click="$emit('open-api-modal')"
-        >
-          <Cpu v-if="currentEngine === 'paddleocr'" :size="14" class="engine-icon text-emerald" />
-          <Bot v-else-if="currentEngine === 'tesseract'" :size="14" class="engine-icon text-blue" />
-          <Key v-else :size="14" class="engine-icon" />
-          <span class="engine-name">
-            {{ currentEngine === 'paddleocr' ? 'PaddleOCR' : (currentEngine === 'tesseract' ? 'Tesseract' : 'OCR') }}
+        <!-- OCR Engine Indicator -->
+        <button class="engine-btn" @click="$emit('open-api-modal')" title="OCR Settings">
+          <Cpu v-if="currentEngine === 'paddleocr'" :size="16" stroke-width="2" />
+          <Bot v-else :size="16" stroke-width="2" />
+          <span class="engine-label">
+            {{ currentEngine === 'paddleocr' ? 'Paddle' : 'Tesseract' }}
           </span>
+        </button>
+
+        <!-- Samples Button -->
+        <button class="icon-btn" @click="$emit('open-samples-modal')" title="Sample Receipts">
+          <BookOpen :size="18" stroke-width="2" />
         </button>
       </div>
     </div>
@@ -137,233 +98,284 @@ const priceDateLabel = computed(() => {
 </template>
 
 <style scoped>
-.navbar-wrapper {
-  background: #ffffff;
-  border-bottom: 1px solid var(--border-color);
+.nav-container {
   position: sticky;
   top: 0;
-  z-index: 50;
-  padding: 10px 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1.5px solid var(--border-light);
+  padding: 12px 0;
+  box-shadow: 0 1px 0 rgba(26, 31, 54, 0.04);
 }
 
-.navbar-container {
-  max-width: 1320px;
+.nav-inner {
+  max-width: 1400px;
   margin: 0 auto;
   padding: 0 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 40px;
 }
 
 /* Brand */
-.brand-group {
+.brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   cursor: pointer;
-  user-select: none;
+  flex-shrink: 0;
+  transition: opacity 0.2s ease;
 }
 
-.brand-logo-box {
-  width: 34px;
-  height: 34px;
-  background: #0f172a;
-  border-radius: 8px;
+.brand:hover {
+  opacity: 0.8;
+}
+
+.brand-icon-wrapper {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--fuel-primary) 0%, var(--fuel-hover) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #10b981;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
-  transition: transform 0.15s ease;
+  color: white;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
 }
 
-.brand-group:hover .brand-logo-box {
-  transform: scale(1.03);
-}
-
-.brand-info {
+.brand-text {
   display: flex;
   flex-direction: column;
-}
-
-.brand-name {
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #0f172a;
-  line-height: 1.15;
-}
-
-.brand-name span {
-  color: #059669;
-}
-
-.brand-sub {
-  font-size: 0.68rem;
-  font-weight: 500;
-  color: #64748b;
-  letter-spacing: -0.01em;
-}
-
-/* Nav Segmented */
-.nav-segmented {
-  display: flex;
-  align-items: center;
-  background: #f1f5f9;
-  padding: 3px;
-  border-radius: 9px;
   gap: 2px;
 }
 
-.nav-item {
+.brand-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin: 0;
+}
+
+.brand-subtitle {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Navigation Tabs */
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border-light);
+  flex: 1;
+  max-width: 480px;
+}
+
+.nav-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  letter-spacing: -0.01em;
+}
+
+.nav-tab:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.5);
+  color: var(--text-primary);
+}
+
+.nav-tab.active {
+  background: white;
+  color: var(--fuel-primary);
+  box-shadow: 0 2px 8px rgba(26, 31, 54, 0.08);
+}
+
+.tab-badge {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 14px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #64748b;
-  background: transparent;
-  border: none;
-  border-radius: 7px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  user-select: none;
-}
-
-.nav-item:hover {
-  color: #0f172a;
-}
-
-.nav-item.active {
-  background: #ffffff;
-  color: #0f172a;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-}
-
-.nav-counter-pill {
-  background: #ecfdf5;
-  color: #059669;
-  font-size: 0.68rem;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  background: var(--fuel-primary);
+  color: white;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem;
   font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 999px;
-  line-height: 1.3;
 }
 
-/* Right Actions */
-.header-actions {
+/* Actions */
+.nav-actions {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-left: auto;
 }
 
-.driver-profile-pill {
-  display: inline-flex;
+/* User Button */
+.user-btn {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 10px 4px 4px;
-  background: #ffffff;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
+  gap: 10px;
+  padding: 6px 12px 6px 6px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border-color);
+  background: white;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-xs);
+}
+
+.user-btn:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   text-align: left;
 }
 
-.driver-profile-pill:hover {
-  border-color: var(--border-hover);
-  background: #f8fafc;
-}
-
-.driver-avatar-circle {
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  font-size: 0.75rem;
+.user-name {
+  font-size: 0.85rem;
   font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+  letter-spacing: -0.01em;
 }
 
-.driver-info-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.driver-name-text {
-  font-size: 0.8rem;
+.user-role {
+  font-size: 0.72rem;
   font-weight: 600;
-  color: #0f172a;
-  line-height: 1.2;
+  color: var(--text-muted);
+  line-height: 1;
 }
 
-.driver-role-text {
-  font-size: 0.66rem;
-  color: #64748b;
-  line-height: 1.2;
+.user-chevron {
+  color: var(--text-muted);
+  flex-shrink: 0;
 }
 
-.driver-chevron {
-  color: #94a3b8;
-  margin-left: 2px;
+/* Engine Button */
+.engine-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-color);
+  background: white;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-xs);
 }
 
-.nav-btn-icon {
-  width: 32px;
-  height: 32px;
+.engine-btn:hover {
+  border-color: var(--fuel-primary);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.engine-label {
+  letter-spacing: -0.01em;
+}
+
+/* Icon Button */
+.icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-color);
+  background: white;
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
-  border: 1px solid var(--border-color);
-  background: #ffffff;
-  color: #64748b;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-xs);
 }
 
-.nav-btn-icon:hover {
-  background: #f8fafc;
-  color: #0f172a;
+.icon-btn:hover {
   border-color: var(--border-hover);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
 }
 
-.nav-btn-engine {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border-color);
-  background: #ffffff;
-  color: #334155;
-  cursor: pointer;
-  font-size: 0.78rem;
-  font-weight: 600;
-  transition: all 0.15s ease;
-}
+/* Responsive */
+@media (max-width: 1024px) {
+  .nav-inner {
+    gap: 20px;
+  }
+  
+  .user-info {
+    display: none;
+  }
 
-.nav-btn-engine:hover {
-  background: #f8fafc;
-  border-color: var(--border-hover);
-}
+  .user-chevron {
+    display: none;
+  }
 
-@media (max-width: 900px) {
-  .brand-sub {
+  .engine-label {
     display: none;
   }
 }
 
-@media (max-width: 680px) {
-  .nav-item span {
+@media (max-width: 768px) {
+  .nav-tabs {
+    max-width: 100%;
+  }
+
+  .nav-tab span {
     display: none;
   }
-  .driver-info-text {
+
+  .brand-text {
     display: none;
+  }
+
+  .nav-inner {
+    gap: 12px;
   }
 }
 </style>
