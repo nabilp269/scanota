@@ -3,49 +3,57 @@
   --font-display: 'SF Pro Display', -apple-system, system-ui, sans-serif;
   --font-mono: 'SF Mono', 'Menlo', 'Monaco', 'Courier New', monospace;
 
-  /* Custom Fuel Brand Color Palette - More Unique */
-  --bg-page: #fafbfc;
+  /* Red Fuel Brand Palette - Energetic & Bold */
+  --bg-page: #faf9f8;
   --bg-surface: #ffffff;
-  --bg-subtle: #f4f5f7;
-  --bg-input: #fafbfc;
+  --bg-subtle: #f5f3f1;
+  --bg-input: #fafaf9;
   --bg-input-hover: #ffffff;
   
-  /* Refined Borders */
-  --border-light: #eceef1;
-  --border-color: #dfe1e6;
-  --border-hover: #c1c7d0;
-  --border-focus: #1a1f36;
+  /* Warm Borders */
+  --border-light: #f0eae5;
+  --border-color: #e5ddd6;
+  --border-hover: #d4c7ba;
+  --border-focus: #1a1816;
 
   /* Typography Hierarchy */
-  --text-primary: #1a1f36;
-  --text-secondary: #4a5568;
-  --text-muted: #718096;
-  --text-light: #a0aec0;
+  --text-primary: #1a1816;
+  --text-secondary: #57534e;
+  --text-muted: #78716c;
+  --text-light: #a8a29e;
 
-  /* Fuel Blue Accent (Custom Brand) - Not Generic */
-  --fuel-primary: #2563eb;
-  --fuel-hover: #1d4ed8;
-  --fuel-active: #1e40af;
-  --fuel-subtle: #eff6ff;
-  --fuel-border: #93c5fd;
-  --fuel-text: #1e40af;
+  /* Primary Red (Fuel/Energy Theme) */
+  --fuel-primary: #dc2626;
+  --fuel-hover: #b91c1c;
+  --fuel-active: #991b1b;
+  --fuel-subtle: #fef2f2;
+  --fuel-border: #fca5a5;
+  --fuel-text: #991b1b;
 
-  /* Fuel Orange Accent (Gasoline Inspired) */
-  --fuel-orange: #f97316;
-  --fuel-orange-hover: #ea580c;
-  --fuel-orange-subtle: #fff7ed;
+  /* Secondary Amber Accent (Warm Complement) */
+  --fuel-amber: #f59e0b;
+  --fuel-amber-hover: #d97706;
+  --fuel-amber-subtle: #fffbeb;
+
+  /* Cream/Beige Accent (Neutral Warmth) */
+  --cream-primary: #fef3c7;
+  --cream-dark: #f59e0b;
+  
+  /* Dark Charcoal (Premium Black) */
+  --charcoal-dark: #1a1816;
+  --charcoal-hover: #292524;
 
   /* Success States */
-  --success-primary: #10b981;
-  --success-subtle: #d1fae5;
+  --success-primary: #16a34a;
+  --success-subtle: #dcfce7;
   
   /* Warning States */
   --warning-primary: #f59e0b;
   --warning-subtle: #fef3c7;
 
   /* Danger States */
-  --danger-primary: #ef4444;
-  --danger-subtle: #fee2e2;
+  --danger-primary: #dc2626;
+  --danger-subtle: #fef2f2;
 
   /* Radii - More Organic */
   --radius-xs: 6px;
@@ -56,12 +64,12 @@
   --radius-2xl: 24px;
   --radius-full: 9999px;
 
-  /* Natural Shadows - Less Corporate */
-  --shadow-xs: 0 1px 2px rgba(26, 31, 54, 0.05);
-  --shadow-sm: 0 2px 4px rgba(26, 31, 54, 0.06);
-  --shadow-card: 0 3px 8px rgba(26, 31, 54, 0.08);
-  --shadow-hover: 0 6px 16px rgba(26, 31, 54, 0.12);
-  --shadow-elevated: 0 12px 32px rgba(26, 31, 54, 0.16);
+  /* Warm Shadows - Red-tinted */
+  --shadow-xs: 0 1px 2px rgba(220, 38, 38, 0.06);
+  --shadow-sm: 0 2px 4px rgba(220, 38, 38, 0.08);
+  --shadow-card: 0 3px 8px rgba(26, 24, 22, 0.08);
+  --shadow-hover: 0 6px 16px rgba(220, 38, 38, 0.15);
+  --shadow-elevated: 0 12px 32px rgba(26, 24, 22, 0.16);
   
   /* Spacing Scale - More Natural Rhythm */
   --space-1: 4px;
@@ -82,7 +90,7 @@
 
 body {
   font-family: var(--font-sans);
-  background: linear-gradient(135deg, #fafbfc 0%, #f4f5f7 100%);
+  background: linear-gradient(135deg, #faf9f8 0%, #f5f3f1 100%);
   color: var(--text-primary);
   min-height: 100vh;
   line-height: 1.6;
@@ -93,20 +101,20 @@ body {
   position: relative;
 }
 
-/* Subtle Grid Background Pattern */
+/* Subtle Grid Background Pattern - Red Tinted */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   background-image: 
-    linear-gradient(rgba(37, 99, 235, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(37, 99, 235, 0.03) 1px, transparent 1px);
+    linear-gradient(rgba(220, 38, 38, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(220, 38, 38, 0.025) 1px, transparent 1px);
   background-size: 32px 32px;
   pointer-events: none;
   z-index: 0;
 }
 
-/* Modern Refined Scrollbars */
+/* Modern Refined Scrollbars - Red Theme */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -117,18 +125,18 @@ body::before {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #c1c7d0 0%, #a0aec0 100%);
+  background: linear-gradient(180deg, #d4c7ba 0%, #a8a29e 100%);
   border-radius: var(--radius-full);
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #a0aec0 0%, #718096 100%);
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
   background-clip: padding-box;
 }
 
-/* Refined Card System - More Organic */
+/* Refined Card System - Warm Red Accents */
 .glass-panel {
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(12px);
@@ -145,7 +153,7 @@ body::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.02) 0%, rgba(249, 115, 22, 0.02) 100%);
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.03) 0%, rgba(245, 158, 11, 0.02) 100%);
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
@@ -203,26 +211,26 @@ body::before {
   background: linear-gradient(135deg, var(--fuel-primary) 0%, var(--fuel-hover) 100%);
   color: #ffffff;
   border: 1.5px solid var(--fuel-hover);
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
 }
 
 .btn-primary:hover {
   background: linear-gradient(135deg, var(--fuel-hover) 0%, var(--fuel-active) 100%);
-  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 4px 16px rgba(220, 38, 38, 0.4);
   transform: translateY(-1px);
   color: #ffffff;
 }
 
 .btn-dark {
-  background: linear-gradient(135deg, var(--text-primary) 0%, #0f1419 100%);
+  background: linear-gradient(135deg, var(--charcoal-dark) 0%, #0f0d0c 100%);
   color: #ffffff;
   border: 1.5px solid #000000;
-  box-shadow: 0 2px 8px rgba(26, 31, 54, 0.25);
+  box-shadow: 0 2px 8px rgba(26, 24, 22, 0.3);
 }
 
 .btn-dark:hover {
-  background: linear-gradient(135deg, #0f1419 0%, #000000 100%);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(135deg, #0f0d0c 0%, #000000 100%);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   transform: translateY(-1px);
   color: #ffffff;
 }
@@ -266,7 +274,7 @@ body::before {
   border-radius: var(--radius-lg);
 }
 
-/* Refined Badge System - Fuel Brand Colors */
+/* Refined Badge System - Red Fuel Theme */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -288,9 +296,9 @@ body::before {
 }
 
 .badge-pertamina {
-  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
-  color: #1e40af;
-  border-color: #93c5fd;
+  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+  color: #991b1b;
+  border-color: #fca5a5;
 }
 
 .badge-pertalite {
@@ -312,9 +320,9 @@ body::before {
 }
 
 .badge-vivo {
-  background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
-  color: #075985;
-  border-color: #7dd3fc;
+  background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+  color: #3730a3;
+  border-color: #a5b4fc;
 }
 
 /* Modern Form Controls */
