@@ -46,6 +46,10 @@ export default defineConfig({
         secure: true,
         followRedirects: true,
         rewrite: (path) => path.replace(/^\/api\/harga/, '/read/kpLCQnpJ-rincian-harga-bbm-nonsubsidi-terbaru-di-pertamina-shell-bp-dan-vivo'),
+      },
+      '/api': {
+        target: 'http://127.0.0.1:3000',
+        changeOrigin: true,
       }
     }
   }

@@ -297,9 +297,7 @@
  * LocalStorage Service for Fuel Receipts, Profiles, Qwen & Gemini AI Settings
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV
-  ? `${window.location.protocol}//${window.location.hostname}:3000`
-  : '');
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 
 const STORAGE_KEY_RECEIPTS = 'fuelscan_receipts_v1';
 const STORAGE_KEY_USERS = 'fuelscan_users_v1';
@@ -342,8 +340,16 @@ export async function saveUser(user) {
       body: JSON.stringify(user)
     });
     if (res.ok) {
-      return await fetchUsersFromDb();
+      const result = await res.json();
+      let users = await fetchUsersFromDb();
+      const savedUser = users.find((item) => item.name.trim().toLowerCase() === user.name.trim().toLowerCase());
+      if (!savedUser) {
+        users = [...users, { ...user, id: `u${result.id}`, db_id: result.id }];
+        localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
+      }
+      return { users, synced: true };
     }
+    console.warn('Backend save user returned error:', await res.text());
   } catch (err) {
     console.warn('Backend user save offline:', err);
   }
@@ -360,7 +366,7 @@ export async function saveUser(user) {
     });
   }
   localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
-  return users;
+  return { users, synced: false };
 }
 
 export async function deleteUser(idOrUser) {

@@ -16,6 +16,9 @@ dist-ssr
 public/models/*.onnx
 public/models/*.txt
 
+# TiDB Cloud CA certificate
+certs/tidb-ca.pem
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

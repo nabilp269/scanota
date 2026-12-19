@@ -18,6 +18,7 @@ const emit = defineEmits(['close', 'users-updated', 'select-user']);
 const users = ref(getSavedUsers());
 const showAddForm = ref(false);
 const isSubmitting = ref(false);
+const saveNotice = ref('');
 
 const newUserName = ref('');
 const newUserRole = ref('Driver Operasional');
@@ -49,10 +50,14 @@ async function handleAddUser() {
       avatarColor: randomColor
     };
 
-    const updated = await saveUser(user);
+    const result = await saveUser(user);
+    const updated = result.users;
     users.value = updated;
     newUserName.value = '';
     showAddForm.value = false;
+    saveNotice.value = result.synced
+      ? ''
+      : 'Nama ini hanya tersimpan di perangkat ini karena server data belum tersambung.';
 
     const savedUser = updated.find((item) => item.name.trim().toLowerCase() === user.name.toLowerCase());
     if (savedUser) {
@@ -60,7 +65,7 @@ async function handleAddUser() {
       emit('select-user', savedUser);
     }
     emit('users-updated', updated);
-    if (savedUser) emit('close');
+    if (savedUser && result.synced) emit('close');
   } finally {
     isSubmitting.value = false;
   }
@@ -99,6 +104,8 @@ function handleSelect(user) {
       </div>
 
       <div class="modal-body">
+        <div v-if="saveNotice" class="save-notice" role="status">{{ saveNotice }}</div>
+
         <!-- List of Users -->
         <div class="users-list">
           <div 
@@ -200,6 +207,17 @@ function handleSelect(user) {
   padding: 18px 24px;
   border-bottom: 1px solid var(--border-color);
   background: var(--bg-card);
+}
+
+.save-notice {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid #f1d59b;
+  border-radius: 8px;
+  background: #fff8e8;
+  color: #76500c;
+  font-size: 0.82rem;
+  line-height: 1.45;
 }
 
 .header-left {

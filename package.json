@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:backend": "node backend/server.cjs",
+    "db:migrate:tidb": "node scripts/migrate-local-to-tidb.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "download-models": "node scripts/download-models.js"

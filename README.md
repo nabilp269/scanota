@@ -58,11 +58,16 @@ Aplikasi web modern berbasis **Vue 3 + Vite** untuk memindai, membaca teks (OCR)
    - `rec.onnx` - Text recognition (10.4MB)
    - `cls.onnx` - Text orientation (0.6MB)
 
-4. **Jalankan Development Server**:
+4. **Jalankan Backend dan Development Server** di dua terminal:
+   ```bash
+   npm run dev:backend
+   ```
    ```bash
    npm run dev
    ```
-   Buka browser di `http://localhost:5173/`
+   Buka browser di `http://localhost:5173/`.
+
+   Untuk membuka aplikasi dari HP, sambungkan HP dan laptop ke Wi-Fi yang sama, lalu buka `http://IP-LAPTOP:5173/` di HP. Permintaan API akan diteruskan melalui server Vite ke backend di laptop pada port `3000`.
 
 5. **Build untuk Produksi**:
    ```bash
@@ -140,22 +145,27 @@ DB_PASSWORD=
 DB_DATABASE=scanota
 ```
 
-### Option 2: Cloud Database (Production)
-Gunakan database cloud gratis seperti:
-- [PlanetScale](https://planetscale.com) - MySQL compatible, free tier
-- [Railway](https://railway.app) - MySQL, PostgreSQL, free tier
-- [Neon](https://neon.tech) - Serverless PostgreSQL
+### Option 2: TiDB Cloud (shared across devices)
+Di TiDB Cloud, buka instance lalu pilih **Connect** untuk melihat host, username, dan kredensial koneksi MySQL. TiDB Cloud Starter memakai TLS dan port `4000`.
 
-Untuk cloud database, update `.env` dengan:
+Untuk backend lokal, tambahkan variabel opsional berikut ke `.env`. Biarkan `DB_*` yang sudah ada tetap seperti semula; jika `TIDB_HOST` diisi, backend memakai `TIDB_*` untuk koneksi cloud:
 ```env
-DB_HOST=your-cloud-host.example.com
-DB_PORT=3306
-DB_USER=your-username
-DB_PASSWORD=your-password
-DB_DATABASE=your-database-name
+TIDB_HOST=<host dari TiDB Connect>
+TIDB_PORT=4000
+TIDB_USER=<username TiDB>
+TIDB_PASSWORD=<password TiDB>
+TIDB_DATABASE=<nama database>
 ```
 
-**Note**: Koneksi SSL otomatis aktif untuk cloud database (host selain localhost).
+TLS aktif otomatis untuk koneksi TiDB. Jika alur koneksi TiDB meminta sertifikat CA, simpan sebagai `certs/tidb-ca.pem` lalu tambahkan `TIDB_CA_PATH=certs/tidb-ca.pem`. Untuk Vercel, masukkan isi sertifikat PEM sebagai `TIDB_SSL_CA` di Environment Variables.
+
+Jalankan backend dengan `npm run dev:backend`, lalu frontend dengan `npm run dev` di terminal terpisah.
+
+Sebelum beralih ke database cloud, salin data lokal secara aman dengan `npm run db:migrate:tidb -- --confirm`. Perintah ini hanya berjalan jika tabel `users` dan `fuel_receipts` di TiDB kosong; jika sudah ada isinya, migrasi berhenti tanpa menimpa data.
+
+Untuk aplikasi yang di-deploy ke Vercel, tambahkan variabel `TIDB_HOST`, `TIDB_PORT`, `TIDB_USER`, `TIDB_PASSWORD`, dan `TIDB_DATABASE` di **Project Settings → Environment Variables**. Tambahkan `TIDB_SSL_CA` bila sertifikat CA diperlukan, lalu deploy ulang. `.env` lokal tidak otomatis digunakan oleh Vercel.
+
+Menghubungkan ke TiDB tidak menyalin data dari MySQL lokal. Tabel `users` dan `fuel_receipts` serta data yang ingin dipakai bersama perlu tersedia di database TiDB yang dipilih.
 
 ---
 
